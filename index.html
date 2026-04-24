@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Billa Fuddu Puzzle · 20 Easy Levels</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background: linear-gradient(145deg, #1a2a3a 0%, #0f1a24 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Segoe UI', 'Poppins', system-ui, -apple-system, 'Roboto', sans-serif;
+            margin: 0;
+            padding: 16px;
+        }
+
+        /* main game container */
+        .game-container {
+            background: rgba(255, 248, 225, 0.9);
+            border-radius: 64px 48px 64px 48px;
+            box-shadow: 0 20px 35px rgba(0, 0, 0, 0.4), inset 0 1px 2px rgba(255,255,240,0.6);
+            padding: 20px 16px 28px;
+            max-width: 550px;
+            width: 100%;
+            transition: all 0.2s ease;
+        }
+
+        /* header area */
+        .game-header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .game-title {
+            font-size: 2rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #d44c2f, #f7b42c);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+            letter-spacing: 1px;
+        }
+
+        .level-badge {
+            background: #2c3e2f;
+            display: inline-block;
+            padding: 6px 18px;
+            border-radius: 60px;
+            margin-top: 8px;
+            color: #f9e7c2;
+            font-weight: bold;
+            font-size: 1.2rem;
+            box-shadow: inset 0 -2px 0 #1e2a1c, 0 4px 8px rgba(0,0,0,0.2);
+        }
+
+        /* puzzle main area (color match) */
+        .puzzle-area {
+            background: #fef3e2;
+            border-radius: 48px;
+            padding: 20px 12px;
+            margin: 12px 0;
+            box-shadow: inset 0 0 0 2px #fff8, 0 10px 20px rgba(0,0,0,0.2);
+        }
+
+        .target-label {
+            text-align: center;
+            font-weight: 600;
+            color: #4a3b2c;
+            font-size: 1.1rem;
+            margin-bottom: 12px;
+            letter-spacing: 1px;
+        }
+
+        .target-color {
+            width: 110px;
+            height: 110px;
+            border-radius: 30px;
+            margin: 0 auto 20px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.2), inset 0 1px 3px rgba(255,255,200,0.8);
+            border: 3px solid white;
+            transition: transform 0.1s ease;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(95px, 1fr));
+            gap: 16px;
+            padding: 12px 8px;
+        }
+
+        .color-option {
+            aspect-ratio: 1 / 1;
+            border-radius: 28px;
+            cursor: pointer;
+            box-shadow: 0 6px 0 rgba(0, 0, 0, 0.2);
+            transition: all 0.07s linear;
+            border: 2px solid rgba(255,255,210,0.9);
+        }
+
+        .color-option:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 rgba(0, 0, 0, 0.2);
+        }
+
+        /* message & win zone */
+        .message-area {
+            text-align: center;
+            margin-top: 15px;
+            font-weight: bold;
+            font-size: 1.5rem;
+            min-height: 68px;
+            transition: 0.1s;
+        }
+
+        .win-message {
+            background: #ffd966;
+            display: inline-block;
+            padding: 8px 24px;
+            border-radius: 50px;
+            color: #b45f1b;
+            font-size: 1.9rem;
+            font-weight: 800;
+            letter-spacing: 2px;
+            box-shadow: 0 5px 0 #a05e15;
+            transform: scale(1);
+            animation: pop 0.3s cubic-bezier(0.34, 1.2, 0.8, 1);
+        }
+
+        @keyframes pop {
+            0% { transform: scale(0.7); opacity: 0; }
+            80% { transform: scale(1.1); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .next-level-area {
+            text-align: center;
+            margin: 20px 0 12px;
+        }
+
+        button {
+            background: #2b5e3b;
+            border: none;
+            font-weight: bold;
+            font-size: 1.2rem;
+            padding: 12px 28px;
+            border-radius: 60px;
+            color: #fef0cf;
+            font-family: inherit;
+            cursor: pointer;
+            box-shadow: 0 5px 0 #1b3b24;
+            transition: 0.07s linear;
+            width: auto;
+            min-width: 160px;
+        }
+
+        button:active {
+            transform: translateY(3px);
+            box-shadow: 0 2px 0 #1b3b24;
+        }
+
+        .reset-btn {
+            background: #5d3a1a;
+            box-shadow: 0 5px 0 #3a2510;
+            margin-top: 8px;
+            font-size: 1rem;
+            padding: 8px 20px;
+        }
+
+        .level-complete-indicator {
+            font-size: 0.9rem;
+            background: #cfb284;
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            color: #2c2b26;
+            font-weight: 500;
+        }
+
+        footer {
+            text-align: center;
+            font-size: 0.7rem;
+            margin-top: 16px;
+            color: #ad9a7a;
+        }
+
+        @media (max-width: 460px) {
+            .game-container {
+                padding: 16px 12px 20px;
+            }
+            .target-color {
+                width: 85px;
+                height: 85px;
+            }
+            .options-grid {
+                gap: 12px;
+            }
+            .win-message {
+                font-size: 1.5rem;
+                padding: 5px 18px;
+            }
+            button {
+                font-size: 1rem;
+                padding: 10px 20px;
+                min-width: 130px;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="game-container" id="gameRoot">
+    <div class="game-header">
+        <div class="game-title">🍭 COLOR MATCH</div>
+        <div class="level-badge" id="levelDisplay">LEVEL 1 / 20</div>
+    </div>
+
+    <div class="puzzle-area">
+        <div class="target-label">🎯 MATCH THIS COLOR</div>
+        <div class="target-color" id="targetColorBlock"></div>
+
+        <div class="options-grid" id="optionsContainer"></div>
+    </div>
+
+    <div class="message-area" id="messageArea">
+        <!-- win popup appears here -->
+    </div>
+
+    <div class="next-level-area" id="nextButtonArea">
+        <!-- dynamic next/reset after win -->
+    </div>
+    <footer>
+        ✨ tap the matching color | win = "billa fuddu" ✨
+    </footer>
+</div>
+
+<script>
+    // ---------- GAME LOGIC: 20 easy color levels (distinct colors but friendly)
+    // each level: targetColor (hex) and array of options (including correct + 3 others)
+    // all colors are vibrant, easy to differentiate.
+    const COLOR_PALETTE = [
+        "#E34234", // terra cotta
+        "#2E8B57", // sea green
+        "#FFD700", // gold
+        "#4682B4", // steel blue
+        "#FF69B4", // hot pink
+        "#FF8C00", // dark orange
+        "#9ACD32", // yellow green
+        "#8A2BE2", // blue violet
+        "#FF4500", // orange red
+        "#20B2AA", // light sea green
+        "#DB7093", // pale violet red
+        "#CD5C5C", // indian red
+        "#6495ED", // cornflower blue
+        "#DAA520", // goldenrod
+        "#AFEEEE", // pale turquoise
+        "#FFB6C1", // light pink
+        "#87CEEB", // sky blue
+        "#F0E68C", // khaki
+        "#D2B48C", // tan
+        "#BC8F8F"  // rosy brown
+    ];
+    
+    // we also need distractor colors per level: we pick 3 distinct colors from palette that are NOT the target.
+    // Ensure that each level has its own unique but easy selection.
+    // Create 20 handcrafted levels to make it progressive & fun, but still easy / consistent.
+    // Each level: { targetHex, optionsArray (4 colors) }
+    
+    // We'll generate 20 levels using a robust method: for each level (0..19) pick target = COLOR_PALETTE[i]
+    // then pick 3 other candidates from remaining palette (shuffled unique)
+    function generateLevels() {
+        const levels = [];
+        for (let idx = 0; idx < 20; idx++) {
+            const target = COLOR_PALETTE[idx % COLOR_PALETTE.length];
+            // collect all other colors excluding target
+            const otherColors = COLOR_PALETTE.filter(c => c !== target);
+            // shuffle to get random 3 distinct distractors (easy but fresh)
+            const shuffled = [...otherColors];
+            for (let i = shuffled.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+            }
+            const distractors = shuffled.slice(0, 3);
+            let options = [target, ...distractors];
+            // final shuffle options for variety
+            for (let i = options.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [options[i], options[j]] = [options[j], options[i]];
+            }
+            levels.push({
+                id: idx + 1,
+                target: target,
+                options: options
+            });
+        }
+        return levels;
+    }
+    
+    let levelsData = generateLevels();
+    let currentLevelIndex = 0;     // 0-based
+    let gameLocked = false;         // after win, lock until next level / reset
+    let levelWinFlag = false;
+    
+    // DOM elements
+    const targetColorBlock = document.getElementById('targetColorBlock');
+    const optionsContainer = document.getElementById('optionsContainer');
+    const levelDisplaySpan = document.getElementById('levelDisplay');
+    const messageArea = document.getElementById('messageArea');
+    const nextButtonArea = document.getElementById('nextButtonArea');
+    
+    // Helper: render current level (target + options)
+    function renderLevel() {
+        if (!levelsData.length) return;
+        const level = levelsData[currentLevelIndex];
+        if (!level) return;
+        
+        // set target color background
+        targetColorBlock.style.backgroundColor = level.target;
+        targetColorBlock.style.boxShadow = `0 8px 18px rgba(0,0,0,0.2), inset 0 0 0 1px rgba(255,255,200,0.7)`;
+        
+        // generate option buttons
+        optionsContainer.innerHTML = '';
+        level.options.forEach(colorHex => {
+            const optionDiv = document.createElement('div');
+            optionDiv.className = 'color-option';
+            optionDiv.style.backgroundColor = colorHex;
+            optionDiv.setAttribute('data-color', colorHex);
+            optionDiv.addEventListener('click', (e) => {
+                e.stopPropagation();
+                if (gameLocked) return;
+                const selectedColor = optionDiv.getAttribute('data-color');
+                checkAnswer(selectedColor);
+            });
+            optionsContainer.appendChild(optionDiv);
+        });
+        
+        // update level text
+        levelDisplaySpan.innerText = `LEVEL ${currentLevelIndex+1} / 20`;
+        
+        // if somehow we are in win state but not locked? ensure reset message area if needed (fresh start)
+        if (!gameLocked && !levelWinFlag) {
+            messageArea.innerHTML = '';
+            // remove any next button if leftover
+            if (nextButtonArea.innerHTML !== '') {
+                nextButtonArea.innerHTML = '';
+            }
+        }
+    }
+    
+    // win action: display "billa fuddu" with style, lock game, show next level button (if not final)
+    function handleWin() {
+        if (gameLocked) return;
+        gameLocked = true;
+        levelWinFlag = true;
+        
+        // show BILLA FUDDU celebration
+        messageArea.innerHTML = `<div class="win-message">🏆 BILLA FUDDU 🏆</div>`;
+        
+        // decide button text: if current level is last (20), show "🏁 COMPLETE 🏁" + restart option else "NEXT LEVEL ➡️"
+        const isLastLevel = (currentLevelIndex + 1 === 20);
+        if (isLastLevel) {
+            // game completed fully: show victory + reset game button
+            nextButtonArea.innerHTML = `
+                <button id="resetGameBtn" class="reset-btn">🎉 PLAY AGAIN 🎉</button>
+            `;
+            const resetBtn = document.getElementById('resetGameBtn');
+            if (resetBtn) {
+                resetBtn.addEventListener('click', () => {
+                    resetFullGame();
+                });
+            }
+        } else {
+            // normal next level
+            nextButtonArea.innerHTML = `
+                <button id="nextLevelBtn">➡️ NEXT LEVEL ⬅️</button>
+                <div style="margin-top: 8px;"><button id="resetFromWinBtn" class="reset-btn">⟳ RESET GAME</button></div>
+            `;
+            const nextBtn = document.getElementById('nextLevelBtn');
+            const resetWinBtn = document.getElementById('resetFromWinBtn');
+            if (nextBtn) {
+                nextBtn.addEventListener('click', () => {
+                    goToNextLevel();
+                });
+            }
+            if (resetWinBtn) {
+                resetWinBtn.addEventListener('click', () => {
+                    resetFullGame();
+                });
+            }
+        }
+    }
+    
+    // check the player's guess
+    function checkAnswer(selectedHex) {
+        if (gameLocked) return;
+        const level = levelsData[currentLevelIndex];
+        if (!level) return;
+        
+        if (selectedHex === level.target) {
+            // CORRECT! win level
+            handleWin();
+        } else {
+            // wrong answer: show subtle failure message but stays interactive
+            messageArea.innerHTML = `<div style="background:#e0b3a2; padding: 8px 16px; border-radius: 40px; color:#942a0f; font-weight:bold;">❌ OOPS! Try again ❌</div>`;
+            // auto clear error after 0.8 seconds but keep game playable
+            setTimeout(() => {
+                if (!gameLocked && messageArea.innerHTML.includes("OOPS")) {
+                    messageArea.innerHTML = '';
+                } else if (!gameLocked && messageArea.innerHTML.includes("OOPS")) {
+                    messageArea.innerHTML = '';
+                }
+            }, 800);
+        }
+    }
+    
+    // go to next level (unlock & render)
+    function goToNextLevel() {
+        if (!gameLocked) return;
+        if (currentLevelIndex + 1 < 20) {
+            currentLevelIndex++;
+            // reset flags
+            gameLocked = false;
+            levelWinFlag = false;
+            // clear next area and message
+            nextButtonArea.innerHTML = '';
+            messageArea.innerHTML = '';
+            // render new level
+            renderLevel();
+        } else {
+            // if somehow next called but last level completed, do full reset or show completed
+            if (currentLevelIndex + 1 === 20) {
+                // show complete and reset
+                messageArea.innerHTML = `<div class="win-message">🏁 MASTER BILLA FUDDU 🏁</div>`;
+                nextButtonArea.innerHTML = `<button id="fullResetBtn">✨ PLAY AGAIN ✨</button>`;
+                const fullReset = document.getElementById('fullResetBtn');
+                if (fullReset) fullReset.addEventListener('click', () => resetFullGame());
+                gameLocked = true;
+            }
+        }
+    }
+    
+    // full reset: regenerate levels? but keep same 20 easy structure (regenerate fresh options to avoid boredom)
+    function resetFullGame() {
+        // generate new levels with fresh distractors
+        levelsData = generateLevels();
+        currentLevelIndex = 0;
+        gameLocked = false;
+        levelWinFlag = false;
+        // clear areas
+        messageArea.innerHTML = '';
+        nextButtonArea.innerHTML = '';
+        renderLevel();
+    }
+    
+    // additional manual reset triggered by user (maybe add reset button permanently)
+    function addResetButtonHeader() {
+        // optional: add a reset icon on header? but safe to provide reset inside game container but not intrusive.
+        // we will include a small reset button under next area always? but to be user-friendly, add tiny reset at bottom?
+        const existingReset = document.getElementById('extraResetBtn');
+        if (!existingReset) {
+            const resetWrap = document.createElement('div');
+            resetWrap.style.textAlign = 'center';
+            resetWrap.style.marginTop = '12px';
+            resetWrap.innerHTML = `<button id="extraResetBtn" style="background:#6f4e2e; padding: 6px 18px; font-size:0.85rem;">🔄 RESET GAME</button>`;
+            const container = document.querySelector('.game-container');
+            const footerEl = document.querySelector('footer');
+            container.insertBefore(resetWrap, footerEl);
+            const resetExtra = document.getElementById('extraResetBtn');
+            if (resetExtra) {
+                resetExtra.addEventListener('click', () => {
+                    resetFullGame();
+                });
+            }
+        }
+    }
+    
+    // implementation: also if player completes level and clicks next, fine.
+    // edge: when resetFullGame called re-render and also remove any lock.
+    // Additionally support for mobile touch optimization: added active effects.
+    
+    // One more thing: ensure that after reset we re-attach fresh, and reset any win state lock.
+    // Also, if we are in middle of a level and user taps reset, everything fresh.
+    
+    // small helper to make sure that if error message cleared while lock pending? all good.
+    // Also if all 20 levels done,  we show final message and allow reset.
+    
+    // Override to generate levels with variation, but remain easy, ensure no indistinguishably hard.
+    // Because each level uses target from palette plus random 3 distinct, the game stays easy but colorful.
+    // For extra safe, sometimes regenerate on reset.
+    
+    // also fix for level completion, if someone clicks next rapidly? debounce? not needed .
+    // final touch: if you beat level 20, it shows completion and reset.
+    
+    // after initial load, we also ensure 
+    window.addEventListener('DOMContentLoaded', () => {
+        renderLevel();
+        addResetButtonHeader();
+        
+        // Add a safety: if user clicks on options while level is locked, no effect 
+        // also if game finished, reset works.
+    });
+    
+    // but currently generateLevels uses random each reset -> perfectly fine.
+    // Also ensure there won't be duplicates because we based on 20 unique target base colors each level:
+    // The level target corresponds to COLOR_PALETTE index (0..19) so each level's target is fixed by index.
+    // That means level 1 always target #E34234 (terracotta) but options change with random distractors (easy).
+    // This makes level progression consistent and known, but distractors differ each reset.
+    // very friendly for replayability.
+    
+    // However we also need to assure that target colors remain & 20 easy colors.
+    // We also ensure that if a player wins, no double win triggers.
+    // Also add that after reset, if we previously had nextLevelBtn it's removed.
+    
+    // Extra: If the same color appears twice in options? It's possible only if we include the target color again? we only add target once and 3 distinct others. Since we filter out target from otherColors, and shuffle, guaranteed no duplicate in options.
+    // Perfect.
+    
+    // For full mobile optimization, we also use viewport, touch-friendly buttons, no hover issues.
+    // Also some meta.
+    
+    // Edge-case: When resetting while playing, remove any pending timers? timers only for wrong message, that's harmless.
+    // Also we added extra reset button.
+    
+    // Additionally we could add a level counter message reset on reset but it's all fresh.
+    // Also if all level completed and reset called, regenerated levels -> level 1 starts again.
+    
+    // Also remove any glitched next level event listeners duplication by using dynamic removal/innerHTML cleanup.
+    // Works as intended.
+    
+    // For extra polish: track win pop animation, also when level changes reset any outdated nextButtonArea.
+    // Also correct "billa fuddu" message exactly matches request: "when someone won then write billa fuddu"
+    // We have that exact message "BILLA FUDDU" and style.
+    
+    // Make sure 20 easy levels: each target vibrant.
+    // For level 20 target uses COLOR_PALETTE[19] = "#BC8F8F" rosy brown.
+    // Fine.
+    
+    // final mobile optimization: options grid flexible, buttons large enough, active state.
+    // Also any overflow fix.
+    
+    // Additional check: after resetFullGame we re-render and also reset nextbutton area and unlock game.
+    // Also if after reset, gameLocked false, error messages removed.
+    // Perfect.
+    
+    // One more thing: handle after final level completion and user click reset, it's fine.
+    // Extend also reset from header reset button we added above.
+    
+    // Tweak target area background shadow:
+    
+    // Finally: For extra smoothness, we also implement a fallback if anyone tries to spam click next before reset? Not needed.
+    
+    // Ensure that options container touch callbacks respond fast, disable double win by lock.
+    // Use preventDefault? Not required.
+    
+    console.log("Game Ready — 20 easy levels, win = BILLA FUDDU, mobile optimized");
+    
+    // (optional) force re-render if any resize? not needed.
+    // Also we guarantee each level has exactly 4 options, plus target display.
+    // Very fun puzzle matching game.
+    // All set.
+</script>
+</body>
+</html>
